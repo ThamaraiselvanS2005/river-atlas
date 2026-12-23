@@ -13,20 +13,21 @@ class SampleTests(unittest.TestCase):
     def result(self, *args):
         output = io.StringIO()
         with redirect_stdout(output):
-            main(list(args))
+            self.assertEqual(main([*args, "--field"]), 0)
         return json.loads(output.getvalue())
 
     def test_calendar_reverses_direction(self):
         args = ("examples/field.csv", "1", "2", "O2")
-        monthly = self.result(*args)
+        report = self.result(*args)
+        monthly = report["shared_months"]
         self.assertEqual(monthly["start"], 2025)
         self.assertEqual(monthly["mean_difference"], 1)
-        matched = self.result(*args, "--same-dates")
+        matched = report["same_dates"]
         self.assertEqual(matched["mean_difference"], -0.5)
         self.assertEqual(matched["readings"], [2, 2])
 
     def test_matches_original(self):
-        result = self.result("PB_All_2000_2021.csv", "14", "13", "O2")
+        result = self.result("PB_All_2000_2021.csv", "14", "13", "O2")["shared_months"]
         self.assertEqual(result["shared_months"], 147)
         self.assertAlmostEqual(result["mean_difference"], 0.0791, places=4)
 
@@ -50,6 +51,6 @@ class SampleTests(unittest.TestCase):
             path.write_text("id,date,O2\n1,2024-01-01,PRIVATE", encoding="utf8")
             output = io.StringIO()
             with redirect_stderr(output), self.assertRaises(SystemExit) as error:
-                main([str(path), "1", "2", "O2"])
+                main([str(path), "1", "2", "O2", "--field"])
             self.assertEqual(error.exception.code, 2)
             self.assertNotIn("PRIVATE", output.getvalue())

@@ -12,11 +12,10 @@ In a fresh Python 3.11+ environment, from the repository root, run:
 
 ```sh
 python -m pip install .
-python -m river_atlas examples/field.csv 1 2 O2
-python -m river_atlas examples/field.csv 1 2 O2 --same-dates
+python -m river_atlas examples/field.csv 1 2 O2 --field
 ```
 
-The command runs locally and writes one JSON object to standard output. For another file, specify its path, two positive integer station IDs and an indicator. Optional `--start 2024 --end 2025` bounds the years inclusively. The default is the full input period. Invalid input or no overlap returns exit status 2.
+The --field option reads a single indicator. The report includes both shared_months and same_dates (null when no dates match). The command runs locally and writes one JSON object to standard output. For another file, specify its path, two positive integer station IDs and an indicator. Optional `--start 2024 --end 2025` bounds the years inclusively. The default is the full input period. Invalid input or no overlap returns exit status 2.
 
 ## Check your reasoning
 

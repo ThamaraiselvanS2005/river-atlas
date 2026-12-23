@@ -59,7 +59,7 @@ The yearly chart includes a keyboard-operated year slider, individual readings a
 
 The reference download preserves the original measurements file. The prediction export contains model estimates. Imported files support a separate filtered export.
 
-**Try an independent classroom exercise.** [Six fictional readings](examples/README.md) show how a single missing observation reverses a comparison. Reproduce the result in the dashboard or from a local CSV with `python -m river_atlas` on main.
+**Try an independent classroom exercise.** [Six fictional readings](examples/README.md) show how a single missing observation reverses a comparison. Reproduce the result in the dashboard or run `python -m river_atlas examples/field.csv 1 2 O2 --field` after installing the package from this checkout.
 
 ## Import your own data
 
@@ -73,7 +73,21 @@ id,date,O2,NO3
 
 Use plain numeric fields separated by commas or semicolons, a positive integer station ID and one row per date and station. Supported dates span 1900–2099 in YYYY-MM-DD or DD.MM.YYYY format. Supply at least one indicator from the table below. Use blanks for missing readings. Limit files to 2 MB, 10,000 rows and 250 stations. Quoted delimiters and doubled quotes are supported in single-line fields. Multiline fields and decimal commas are unsupported.
 
+## Compare sampling calendars from the terminal
+
+From a checkout of main, install the Python requirements described below. Run this offline from the project folder. No server or notebook is needed.
+
+```sh
+python -m river_atlas PB_All_2000_2021.csv 14 13 O2 --start 2000 --end 2021
+```
+
+The JSON compares station 14 minus station 13. Average the readings within each month, then give each shared month one vote. The first result uses all readings in shared months (+0.0791 over 147 months). The second keeps only readings from shared dates (+0.0964 over 139 months). A null second result means there were no shared days. No shared months or invalid input exits 2. Units are unconfirmed. These historical differences cannot establish water safety or causality.
+
+**Try a replication.** Reverse 14 and 13. Both differences should flip sign and monthly counts should stay unchanged. Change the range to 2010–2021 to exclude the December 2009 observation. If results differ unexpectedly, [report the station pair, date range and indicator](https://github.com/ThamaraiselvanS2005/river-atlas/issues/new). Keep private datasets and local paths out of issues.
+
 ## Python package and local API
+
+The Python functions accept integer station IDs and years, including NumPy integers. Pass a Python boolean for `same_dates`. Convert configuration strings explicitly before calling. The HTTP API still accepts `same_dates=false`.
 
 From the project directory, install the requirements below and run `python -m pip install .`. The package contains code only. Pass the path to a semicolon-delimited CSV in the original format (all six indicator columns and DD.MM.YYYY dates).
 
