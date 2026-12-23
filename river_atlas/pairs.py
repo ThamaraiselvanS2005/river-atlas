@@ -8,8 +8,12 @@ def compare_months(frame, station, other, indicator, start=2000, end=2021, *, sa
         raise ValueError("Choose different stations, a supported indicator and ordered years")
     df = frame[frame.id.isin([station, other]) & frame.date.dt.year.between(start, end)]
     df = df.dropna(subset=[indicator])
+    # Count distinct calendar days, even when the comparison uses whole months.
+    days = df.date.dt.date
+    shared = days[df.id == station].unique()
+    shared = set(shared).intersection(days[df.id == other])
     if same_dates:
-        both = df.groupby(df.date.dt.date)["id"].transform("nunique").eq(2)
+        both = days.isin(shared)
         df = df.loc[both]
         if df.empty:
             raise ValueError("No shared dates for this selection")
@@ -22,6 +26,7 @@ def compare_months(frame, station, other, indicator, start=2000, end=2021, *, sa
     offset = delta.abs().idxmax()
     return {
         "station": station, "other": other, "indicator": indicator, "start": start, "end": end,
+        "same_dates": bool(same_dates), "shared_dates": len(shared),
         "shared_months": len(delta),
         "readings": [int(counts[i].sum()) for i in [station, other]],
         "equal_month_means": [float(means[i].mean()) for i in [station, other]],

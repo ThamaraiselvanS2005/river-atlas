@@ -55,3 +55,25 @@ class MatchTests(unittest.TestCase):
                              ('14/matches?indicator=O2&start=2010&end=2009', 422),
                              ('1/compare/5?indicator=O2&same_dates=true', 404)]:
             self.assertEqual(client.get('/stations/'+path).status_code, status)
+
+    def test_saved_results_describe_their_calendar(self):
+        for exact, months in [(False, 3), (True, 2)]:
+            result = compare_months(self.frame, 1, 2, 'O2', same_dates=exact)
+            self.assertIs(result['same_dates'], exact)
+            self.assertEqual(result['shared_dates'], 3)
+            self.assertEqual(result['shared_months'], months)
+
+    def test_monthly_overlap_can_have_no_shared_day(self):
+        result = compare_months(self.frame, 1, 3, 'O2')
+        self.assertEqual(result['shared_dates'], 0)
+        self.assertEqual(result['shared_months'], 1)
+
+    def test_api_preserves_filter_and_date_count(self):
+        with TestClient(app) as client:
+            for suffix, exact, months in [('', False, 147), ('&same_dates=true', True, 139)]:
+                response = client.get('/stations/14/compare/13?indicator=O2' + suffix)
+                self.assertEqual(response.status_code, 200)
+                result = response.json()
+                self.assertIs(result['same_dates'], exact)
+                self.assertEqual(result['shared_dates'], 141)
+                self.assertEqual(result['shared_months'], months)
