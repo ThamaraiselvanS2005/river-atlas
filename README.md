@@ -59,6 +59,8 @@ The yearly chart includes a keyboard-operated year slider, individual readings a
 
 The reference download preserves the original measurements file. The prediction export contains model estimates. Imported files support a separate filtered export.
 
+**Try an independent classroom exercise.** [Six fictional readings](examples/README.md) show how a single missing observation reverses a comparison. Reproduce the result in the dashboard or from a local CSV with `python -m river_atlas` on main.
+
 ## Import your own data
 
 Choose **Import CSV → Download example** to try the format. Choose a local file, select a station and indicator, and download the selection. Restore river data returns to the historical study. Files stay in browser memory and disappear on reload. Uploaded readings do not train the model or enter the API.
