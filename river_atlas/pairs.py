@@ -17,7 +17,7 @@ def compare_months(frame, station, other, indicator, start=2000, end=2021, *, sa
         df = df.loc[both]
         if df.empty:
             raise ValueError("No shared dates for this selection")
-    groups = df.groupby([df.date.dt.strftime('%Y-%m'), 'id'])[indicator]
+    groups = df.groupby([df.date.dt.to_period('M'), 'id'])[indicator]
     means = groups.mean().unstack().reindex(columns=[station, other]).dropna()
     if means.empty:
         raise ValueError("No shared months for this selection")
@@ -32,7 +32,7 @@ def compare_months(frame, station, other, indicator, start=2000, end=2021, *, sa
         "equal_month_means": [float(means[i].mean()) for i in [station, other]],
         "mean_difference": float(delta.mean()),
         "median_difference": float(delta.median()),
-        "largest_absolute_gap_month": offset,
+        "largest_absolute_gap_month": str(offset),
         "difference_that_month": float(delta.loc[offset]),
         "mean_without_that_month": float(delta.drop(offset).mean()) if len(delta)>1 else None,
     }
