@@ -1,9 +1,24 @@
 """Equal-month comparisons of historical samples."""
+from operator import index
+
 from .core import TARGETS
+
+
+def _integer(value):
+    """Normalize pandas and NumPy integer scalars before exporting JSON."""
+    if isinstance(value, bool):
+        raise ValueError("Station IDs and years must be integers")
+    try:
+        return index(value)
+    except TypeError as exc:
+        raise ValueError("Station IDs and years must be integers") from exc
 
 
 def compare_months(frame, station, other, indicator, start=2000, end=2021, *, same_dates=False):
     """Average each site's observations within month before pairing by year-month."""
+    if not isinstance(same_dates, bool):
+        raise ValueError("same_dates must be True or False")
+    station, other, start, end = map(_integer, (station, other, start, end))
     if station == other or start > end or indicator not in TARGETS:
         raise ValueError("Choose different stations, a supported indicator and ordered years")
     df = frame[frame.id.isin([station, other]) & frame.date.dt.year.between(start, end)]
@@ -40,6 +55,7 @@ def compare_months(frame, station, other, indicator, start=2000, end=2021, *, sa
 
 def station_matches(frame, station, indicator, start=2000, end=2021, *, rank="months"):
     """Count overlap among valid samples in an inclusive range, including zeroes."""
+    station, start, end = map(_integer, (station, start, end))
     if indicator not in TARGETS or start > end or rank not in ("months", "dates"):
         raise ValueError("Choose a valid indicator, period and ranking")
     sites = set(map(int, frame.id.unique()))
