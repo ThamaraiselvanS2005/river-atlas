@@ -88,6 +88,26 @@ Start a read-only local API with `python -m uvicorn api:app --host 127.0.0.1`. V
 
 See [data attribution](DATA.md) and [contribution guide](CONTRIBUTING.md).
 
+### Reading a saved comparison
+
+The Python and API examples below use the development code after v0.6.0. Compare station 14 minus station 13 for O2 over 2000–2021. The same stations give two different answers.
+
+| Selection | `same_dates` | Shared days | Months used | Mean difference |
+| --- | --- | ---: | ---: | ---: |
+| All valid observations in shared months | false | 141 | 147 | 0.079082 |
+| Only dates sampled at both sites | true | 141 | 139 | 0.096367 |
+
+The response records the filter in `same_dates` and counts distinct days with valid readings at both stations in `shared_dates`. Several days can fall in one month. Both methods give each retained month one vote. A month with no shared day can contribute only to the first row.
+
+To reproduce the table, use the frame from the example above.
+
+```python
+for exact in (False, True):
+    result = compare_months(frame, 14, 13, "O2", same_dates=exact)
+    print(result["same_dates"], result["shared_dates"],
+          result["shared_months"], round(result["mean_difference"], 6))
+```
+
 ### Calendar endpoints
 
 - [Find candidates for station 14](http://127.0.0.1:8000/stations/14/matches?indicator=O2&rank=dates) returns counts for every other reference station, including zero overlaps. Rank by `months` (default) or `dates`. Ties use the other count and then ascending station ID.
