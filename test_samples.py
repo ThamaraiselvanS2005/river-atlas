@@ -5,7 +5,9 @@ import unittest
 from contextlib import redirect_stdout, redirect_stderr
 from pathlib import Path
 
-from river_atlas import read_samples
+from pandas.testing import assert_frame_equal
+
+from river_atlas import TARGETS, read_data, read_samples
 from river_atlas.__main__ import main
 
 
@@ -30,6 +32,20 @@ class SampleTests(unittest.TestCase):
         result = self.result("PB_All_2000_2021.csv", "14", "13", "O2")["shared_months"]
         self.assertEqual(result["shared_months"], 147)
         self.assertAlmostEqual(result["mean_difference"], 0.0791, places=4)
+
+    def test_field_reader_preserves_all_reference_measurements(self):
+        path = Path(__file__).with_name("PB_All_2000_2021.csv")
+        reference = read_data(path)
+        for indicator in TARGETS:
+            with self.subTest(indicator=indicator):
+                field = read_samples(path, indicator)
+                # Inputs may arrive out of order. Compare each station-day,
+                # including blank readings, before any monthly aggregation.
+                field = field.sort_values(["date", "id"]).reset_index(drop=True)
+                assert_frame_equal(
+                    reference[["id", "date", indicator]], field,
+                    check_exact=True, check_dtype=False,
+                )
 
     def test_zero_blank_and_duplicate(self):
         with tempfile.TemporaryDirectory() as d:
