@@ -61,6 +61,21 @@ class SampleTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     read_samples(path, "O2")
 
+    def test_quoted_headers_and_numeric_underflow(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "field.csv"
+            for sep in [",", ";"]:
+                header = sep.join(['"field ""A""; note, label"', "id", "date", "O2"])
+                for raw in ["0e-500", "1e-500"]:
+                    row = sep.join(["note", "1", "2025-01-01", raw])
+                    path.write_text(header + "\n" + row, encoding="utf-8")
+                    with self.subTest(separator=sep, reading=raw):
+                        if raw == "0e-500":
+                            self.assertEqual(read_samples(path, "O2").O2.iloc[0], 0)
+                        else:
+                            with self.assertRaisesRegex(ValueError, "line 2"):
+                                read_samples(path, "O2")
+
     def test_error_does_not_echo_measurement(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "field.csv"

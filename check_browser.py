@@ -123,7 +123,7 @@ with sync_playwright() as pw:
     page.click('#openImport')
     upload('id,date,CL\n1,2023-01-01,4\n1,2023-01-01,5')
     page.wait_for_selector('#message:text("Duplicate")')
-    upload('id,date,CL,notes\n1,2023-01-01,,"near,bank"\n2,2023-02-01,7,"river"')
+    upload('id,date,CL,"field ""A""; note, label"\n1,2023-01-01,,"near,bank"\n2,2023-02-01,7,"river"')
     page.wait_for_selector('#restore')
     assert page.input_value('#site')=='2'
     assert page.input_value('#metric')=='5'
