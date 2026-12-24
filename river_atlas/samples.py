@@ -19,7 +19,8 @@ def read_samples(source, indicator):
         raise ValueError("Choose a local CSV up to 2 MB")
     records, seen, stations = [], set(), set()
     with path.open(encoding="utf-8-sig", newline="") as stream:
-        first = stream.readline()
+        # A quoted heading may itself contain a separator or doubled quotes.
+        first = re.sub(r'"[^"]*"', "", stream.readline())
         stream.seek(0)
         reader = csv.reader(stream, delimiter=";" if ";" in first else ",", strict=True)
         names = [s.strip() for s in next(reader, [])]
@@ -50,7 +51,9 @@ def read_samples(source, indicator):
                     if not re.fullmatch(r"[+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", raw):
                         raise ValueError
                     value = float(raw)
-                    if not math.isfinite(value):
+                    # A nonzero reading must never silently become a measured zero.
+                    mantissa = raw.lower().partition("e")[0]
+                    if not math.isfinite(value) or (value == 0 and re.search(r"[1-9]", mantissa)):
                         raise ValueError
             except ValueError:
                 raise ValueError(f"Invalid station, date or reading on line {reader.line_num}") from None
